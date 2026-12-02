@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "100942659421",
+    "project_id": "todosporum-4df76",
+    "storage_bucket": "todosporum-4df76.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:100942659421:android:609250924f06b477fb32b4",
+        "android_client_info": {
+          "package_name": "com.example.app_todosporum"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "100942659421-9hfkib97t76cs57h07f0b3ffd5igpqu1.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.app_todosporum",
+            "certificate_hash": "f0b082398931569de57827502e9af63f5a7200b0"
+          }
+        },
+        {
+          "client_id": "100942659421-40ja30m2ugv8jvathg8mobfa0ojsri5a.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAQ5lhrRXNShYhkh50CceDdQstciy7J-AQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "100942659421-40ja30m2ugv8jvathg8mobfa0ojsri5a.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
