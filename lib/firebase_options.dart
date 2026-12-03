@@ -57,7 +57,7 @@ class DefaultFirebaseOptions {
     storageBucket: 'todosporum-4df76.firebasestorage.app',
   );
   static const FirebaseOptions web = FirebaseOptions(
-    apiKey: 'AIzaSyC-NJff-uJ3ZVJ1dFx1NfX-DULN8BJBH0k',
+    apiKey: 'AIzaSyCYkkJrDu9eY0t2SIe1hsOICK4Z9zVscAU',
     appId: '1:100942659421:web:a53a138d89830e91fb32b4',
     messagingSenderId: '100942659421',
     projectId: 'todosporum-4df76',

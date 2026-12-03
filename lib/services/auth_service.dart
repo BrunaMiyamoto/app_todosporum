@@ -1,5 +1,7 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
+import 'package:flutter/foundation.dart'
+    show kIsWeb, defaultTargetPlatform, TargetPlatform;
 
 class AuthApiException implements Exception {
   final int statusCode;
@@ -12,7 +14,12 @@ class AuthApiException implements Exception {
 }
 
 class AuthService {
-  static const String baseUrl = 'http://127.0.0.1:8000/api';
+  static String get baseUrl {
+    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+      return 'http://10.0.2.2:8000/api';
+    }
+    return 'http://127.0.0.1:8000/api';
+  }
 
   Future<Map<String, dynamic>> loginComFirebase(String idToken) async {
     final response = await http.post(
