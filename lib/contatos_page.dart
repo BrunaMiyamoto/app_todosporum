@@ -2,9 +2,11 @@ import 'package:app_todosporum/app_bottom_nav.dart';
 import 'package:app_todosporum/aprenda_sobre_page.dart';
 import 'package:app_todosporum/forum_page.dart';
 import 'package:app_todosporum/home_page.dart';
-import 'package:app_todosporum/politicas_page.dart';
+
 import 'package:app_todosporum/sobre_nos_page.dart';
+import 'package:app_todosporum/widgets/auth_action.dart';
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 // ============================================================
 // PÁGINA DE CONTATOS
@@ -18,8 +20,35 @@ import 'package:flutter/material.dart';
 // página ainda não foi desenhada. Quando você quiser, basta substituir
 // esse placeholder por widgets reais como cards, ícones, texto e botões.
 // ============================================================
-class ContatosPage extends StatelessWidget {
+class ContatosPage extends StatefulWidget {
   const ContatosPage({super.key});
+
+  @override
+  State<ContatosPage> createState() => _ContatosPageState();
+}
+
+class _ContatosPageState extends State<ContatosPage> {
+  Future<void> _abrirSite() async {
+    final uri = Uri.parse(
+      'https://todosporum.infinityfreeapp.com/politicaprivacidade',
+    );
+    try {
+      final aberto = await launchUrl(
+        uri,
+        mode: LaunchMode.externalApplication,
+      );
+      if (!aberto && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Não foi possível abrir o site.')),
+        );
+      }
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Não foi possível abrir o site: $error')),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -38,6 +67,7 @@ class ContatosPage extends StatelessWidget {
                 style: TextStyle(color: Colors.white, fontSize: 22),
               ),
             ),
+            const AuthActionTile(),
 
             // BLOCO 2.2.2: Item inicial do menu
             ListTile(
@@ -126,13 +156,7 @@ class ContatosPage extends StatelessWidget {
                 "Nossas Políticas",
                 style: TextStyle(color: Color(0xFFF28A2F)),
               ),
-              onTap: () {
-                Navigator.pop(context);
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => PoliticasPage()),
-                );
-              },
+              onTap: _abrirSite,
             ),
           ],
         ),

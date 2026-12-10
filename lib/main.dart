@@ -1,5 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:app_todosporum/home_page.dart';
+import 'package:app_todosporum/auth_pages.dart';
+import 'package:app_todosporum/app_bottom_nav.dart';
+import 'package:app_todosporum/aprenda_sobre_page.dart';
+import 'package:app_todosporum/forum_page.dart';
+import 'package:app_todosporum/minhas_postagens_page.dart';
 import 'package:app_todosporum/firebase_options.dart';
 import 'package:firebase_core/firebase_core.dart';
 
@@ -35,6 +40,13 @@ class MyApp extends StatelessWidget {
         ),
       ),
       home: const HomeScreen(),
+      routes: {
+        '/login': (_) => const LoginPage(),
+        '/perfil': (_) => const UserAreaPage(),
+        '/forum': (_) => const ForumPage(),
+        '/aprenda': (_) => const AprendaSobrePage(),
+        '/minhas-postagens': (_) => const MinhasPostagensPage(),
+      },
     );
   }
 }

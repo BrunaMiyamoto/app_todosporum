@@ -3,9 +3,11 @@ import 'package:app_todosporum/aprenda_sobre_page.dart';
 import 'package:app_todosporum/contatos_page.dart';
 import 'package:app_todosporum/forum_page.dart';
 import 'package:app_todosporum/home_page.dart';
-import 'package:app_todosporum/politicas_page.dart';
+
 import 'package:app_todosporum/sobre_nos_page.dart';
+import 'package:app_todosporum/widgets/auth_action.dart';
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class DetalheAprendaPage extends StatefulWidget {
   const DetalheAprendaPage({super.key});
@@ -15,6 +17,28 @@ class DetalheAprendaPage extends StatefulWidget {
 }
 
 class _DetalheAprendaPageState extends State<DetalheAprendaPage> {
+  Future<void> _abrirSite() async {
+    final uri = Uri.parse(
+      'https://todosporum.infinityfreeapp.com/politicaprivacidade',
+    );
+    try {
+      final aberto = await launchUrl(
+        uri,
+        mode: LaunchMode.externalApplication,
+      );
+      if (!aberto && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Não foi possível abrir o site.')),
+        );
+      }
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Não foi possível abrir o site: $error')),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -44,6 +68,7 @@ class _DetalheAprendaPageState extends State<DetalheAprendaPage> {
                 style: TextStyle(color: Colors.white, fontSize: 22),
               ),
             ),
+            const AuthActionTile(),
 
             // BLOCO 2.2.2: Item inicial do menu
             ListTile(
@@ -131,13 +156,7 @@ class _DetalheAprendaPageState extends State<DetalheAprendaPage> {
                 "Nossas Políticas",
                 style: TextStyle(color: Color(0xFFF28A2F)),
               ),
-              onTap: () {
-                Navigator.pop(context);
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => PoliticasPage()),
-                );
-              },
+              onTap: _abrirSite,
             ),
           ],
         ),

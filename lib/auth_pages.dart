@@ -78,14 +78,17 @@ Future<void> _encaminharAposFirebase(
 
     final resposta = await AuthService().loginComFirebase(idToken);
 
-    final usuario = resposta['usuario'];
+    if (resposta['token'] is! String || resposta['usuario'] is! Map) {
+      throw const FormatException(
+        'A API não retornou os dados da sessão do usuário.',
+      );
+    }
 
     if (!context.mounted) return;
 
-    _showMessage(
+    Navigator.of(
       context,
-      'Login concluído! Bem-vindo(a), ${usuario?['nome'] ?? ''}.',
-    );
+    ).pushNamedAndRemoveUntil('/perfil', (route) => false);
   } on AuthApiException catch (e) {
     if (!context.mounted) return;
 
@@ -682,13 +685,15 @@ class _EmailSignupFormPageState extends State<EmailSignupFormPage> {
       );
 
       if (!mounted) return;
+      if (resposta['token'] is! String || resposta['usuario'] is! Map) {
+        throw const FormatException(
+          'A API não retornou os dados da sessão do usuário.',
+        );
+      }
 
-      _showMessage(
+      Navigator.of(
         context,
-        resposta['mensagem'] ?? 'Cadastro realizado com sucesso!',
-      );
-
-      Navigator.of(context).popUntil((route) => route.isFirst);
+      ).pushNamedAndRemoveUntil('/perfil', (route) => false);
     } on FirebaseAuthException catch (e) {
       if (!mounted) return;
 

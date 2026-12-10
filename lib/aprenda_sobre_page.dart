@@ -1,12 +1,17 @@
+import 'dart:typed_data';
+
 import 'package:app_todosporum/app_bottom_nav.dart';
 import 'package:app_todosporum/contatos_page.dart';
 import 'package:app_todosporum/forum_page.dart';
 import 'package:app_todosporum/home_page.dart';
 import 'package:app_todosporum/model/aprenda_post.dart';
-import 'package:app_todosporum/politicas_page.dart';
+
 import 'package:app_todosporum/services/aprenda_post_service.dart';
 import 'package:app_todosporum/sobre_nos_page.dart';
+import 'package:app_todosporum/widgets/auth_action.dart';
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 // ============================================================
@@ -28,25 +33,553 @@ class AprendaSobrePage extends StatefulWidget {
 }
 
 class _AprendaSobrePageState extends State<AprendaSobrePage> {
+  final ImagePicker _picker = ImagePicker();
   final AprendaPostService _aprendaPostService = AprendaPostService();
   late Future<List<AprendaSobre>> _aprendaSobre;
   bool _mostrarVideos = false;
+  bool _ehAdmin = false;
+  bool _verificandoAdmin = true;
 
   @override
   void initState() {
     super.initState();
     _carregarAprendaSobre();
+    _verificarAdmin();
   }
 
-  Future<void> _carregarAprendaSobre() async {
+  Future<void> _abrirSite() async {
+    final uri = Uri.parse(
+      'https://todosporum.infinityfreeapp.com/politicaprivacidade',
+    );
+    try {
+      final aberto = await launchUrl(
+        uri,
+        mode: LaunchMode.externalApplication,
+      );
+      if (!aberto && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Não foi possível abrir o site.')),
+        );
+      }
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Não foi possível abrir o site: $error')),
+      );
+    }
+  }
+
+  void _carregarAprendaSobre() {
     _aprendaSobre = _aprendaPostService.getAprendaSobre();
+  }
+
+  Future<void> _verificarAdmin() async {
+    try {
+      final ehAdmin = await _aprendaPostService.usuarioAtualEhAdmin();
+      if (!mounted) return;
+      setState(() {
+        _ehAdmin = ehAdmin;
+        _verificandoAdmin = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _verificandoAdmin = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Não foi possível verificar as permissões administrativas: $e',
+          ),
+        ),
+      );
+    }
+  }
+
+  Future<void> _abrirFormulario({AprendaSobre? conteudo}) async {
+    if (!_ehAdmin) return;
+
+    final autorController = TextEditingController(text: conteudo?.autor ?? '');
+    final tituloController = TextEditingController(
+      text: conteudo?.titulo ?? '',
+    );
+    final resumoController = TextEditingController(
+      text: conteudo?.resumo ?? '',
+    );
+    final conteudoController = TextEditingController(
+      text: conteudo?.conteudo ?? '',
+    );
+    final videoController = TextEditingController(
+      text: conteudo?.videos ?? '',
+    );
+    Uint8List? imagemBytesSelecionada;
+    String? nomeImagemSelecionada;
+    Uint8List? videoBytesSelecionados;
+    String? nomeVideoSelecionado;
+    var tipoSelecionado = conteudo?.isVideo == true ? 'Vídeo' : 'Artigo';
+    String? erroFormulario;
+
+    try {
+      final dados = await showDialog<_DadosAprenda>(
+        context: context,
+        builder: (dialogContext) => StatefulBuilder(
+          builder: (context, setDialogState) {
+            Future<void> selecionarImagem(ImageSource origem) async {
+              try {
+                final imagem = await _picker.pickImage(
+                  source: origem,
+                  imageQuality: 80,
+                );
+                if (imagem == null || !dialogContext.mounted) return;
+                final bytes = await imagem.readAsBytes();
+                if (!dialogContext.mounted) return;
+
+                setDialogState(() {
+                  erroFormulario = null;
+                  imagemBytesSelecionada = bytes;
+                  nomeImagemSelecionada = imagem.name;
+                });
+              } catch (erro) {
+                if (!dialogContext.mounted) return;
+                setDialogState(
+                  () => erroFormulario =
+                      'Não foi possível selecionar a imagem: $erro',
+                );
+              }
+            }
+
+            Future<void> selecionarVideo(ImageSource origem) async {
+              try {
+                final video = await _picker.pickVideo(source: origem);
+                if (video == null || !dialogContext.mounted) return;
+                final bytes = await video.readAsBytes();
+                if (!dialogContext.mounted) return;
+
+                setDialogState(() {
+                  erroFormulario = null;
+                  videoBytesSelecionados = bytes;
+                  nomeVideoSelecionado = video.name;
+                });
+              } catch (erro) {
+                if (!dialogContext.mounted) return;
+                setDialogState(
+                  () => erroFormulario =
+                      'Não foi possível selecionar o vídeo: $erro',
+                );
+              }
+            }
+
+            return AlertDialog(
+              title: Text(
+                conteudo == null ? 'Novo conteúdo' : 'Editar conteúdo',
+              ),
+              content: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    DropdownButtonFormField<String>(
+                      initialValue: tipoSelecionado,
+                      decoration: const InputDecoration(
+                        labelText: 'Tipo de conteúdo',
+                        border: OutlineInputBorder(),
+                      ),
+                      items: const [
+                        DropdownMenuItem(
+                          value: 'Artigo',
+                          child: Text('Artigo'),
+                        ),
+                        DropdownMenuItem(value: 'Vídeo', child: Text('Vídeo')),
+                      ],
+                      onChanged: (valor) {
+                        if (valor != null) {
+                          setDialogState(() {
+                            tipoSelecionado = valor;
+                            if (valor != 'Vídeo') {
+                              videoBytesSelecionados = null;
+                              nomeVideoSelecionado = null;
+                            }
+                          });
+                        }
+                      },
+                    ),
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: autorController,
+                      decoration: const InputDecoration(
+                        labelText: 'Autor',
+                        border: OutlineInputBorder(),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: tituloController,
+                      decoration: const InputDecoration(
+                        labelText: 'Título',
+                        border: OutlineInputBorder(),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: resumoController,
+                      maxLines: 2,
+                      decoration: const InputDecoration(
+                        labelText: 'Resumo',
+                        border: OutlineInputBorder(),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: conteudoController,
+                      maxLines: 4,
+                      decoration: const InputDecoration(
+                        labelText: 'Conteúdo',
+                        border: OutlineInputBorder(),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Container(
+                      height: 150,
+                      width: double.infinity,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFD7D7D7),
+                        border: Border.all(color: Colors.grey),
+                        borderRadius: BorderRadius.circular(5),
+                      ),
+                      child: imagemBytesSelecionada != null
+                          ? Image.memory(
+                              imagemBytesSelecionada!,
+                              fit: BoxFit.cover,
+                            )
+                          : (conteudo?.imagem != null)
+                          ? Image.network(
+                              _aprendaPostService.getImagemUrl(
+                                conteudo!.imagem!,
+                              ),
+                              fit: BoxFit.cover,
+                              webHtmlElementStrategy:
+                                  WebHtmlElementStrategy.fallback,
+                              errorBuilder: (_, _, _) => const Center(
+                                child: Icon(
+                                  Icons.image_outlined,
+                                  size: 48,
+                                  color: Colors.grey,
+                                ),
+                              ),
+                            )
+                          : const Center(
+                              child: Icon(
+                                Icons.image_outlined,
+                                size: 48,
+                                color: Colors.grey,
+                              ),
+                            ),
+                    ),
+                    const SizedBox(height: 10),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            onPressed: () =>
+                                selecionarImagem(ImageSource.camera),
+                            icon: const Icon(Icons.camera_alt),
+                            label: const Text('Câmera'),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            onPressed: () =>
+                                selecionarImagem(ImageSource.gallery),
+                            icon: const Icon(Icons.photo_library),
+                            label: const Text('Galeria'),
+                          ),
+                        ),
+                      ],
+                    ),
+                    if (nomeImagemSelecionada != null)
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          'Imagem selecionada: $nomeImagemSelecionada',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    if (conteudo?.imagem != null &&
+                        imagemBytesSelecionada == null)
+                      const Text(
+                        'A imagem atual será mantida se nenhuma nova for selecionada.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(fontSize: 12),
+                      ),
+                    if (tipoSelecionado == 'Vídeo') ...[
+                      const SizedBox(height: 12),
+                      TextField(
+                        controller: videoController,
+                        keyboardType: TextInputType.url,
+                        decoration: const InputDecoration(
+                          labelText: 'Link do vídeo (opcional com anexo)',
+                          border: OutlineInputBorder(),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      if (nomeVideoSelecionado != null)
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            'Vídeo selecionado: $nomeVideoSelecionado',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: OutlinedButton.icon(
+                              onPressed: () =>
+                                  selecionarVideo(ImageSource.camera),
+                              icon: const Icon(Icons.videocam),
+                              label: const Text('Câmera'),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: OutlinedButton.icon(
+                              onPressed: () =>
+                                  selecionarVideo(ImageSource.gallery),
+                              icon: const Icon(Icons.video_library),
+                              label: const Text('Galeria'),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                    if (erroFormulario != null) ...[
+                      const SizedBox(height: 10),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          erroFormulario!,
+                          style: TextStyle(
+                            color: Theme.of(context).colorScheme.error,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(dialogContext),
+                  child: const Text('Cancelar'),
+                ),
+                ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFFF28A2F),
+                    foregroundColor: Colors.white,
+                  ),
+                  onPressed: () {
+                    final camposObrigatorios = [
+                      autorController.text,
+                      tituloController.text,
+                      resumoController.text,
+                      conteudoController.text,
+                    ];
+                    if (camposObrigatorios.any(
+                          (campo) => campo.trim().isEmpty,
+                        ) ||
+                        (tipoSelecionado == 'Vídeo' &&
+                            videoController.text.trim().isEmpty &&
+                            videoBytesSelecionados == null)) {
+                      setDialogState(
+                        () => erroFormulario =
+                            'Preencha todos os campos obrigatórios.',
+                      );
+                      return;
+                    }
+
+                    Navigator.pop(
+                      dialogContext,
+                      _DadosAprenda(
+                        autor: autorController.text.trim(),
+                        titulo: tituloController.text.trim(),
+                        resumo: resumoController.text.trim(),
+                        conteudo: conteudoController.text.trim(),
+                        tipo: tipoSelecionado,
+                        videoUrl:
+                            tipoSelecionado == 'Vídeo' &&
+                                videoBytesSelecionados == null
+                            ? videoController.text.trim()
+                            : null,
+                        imagemBytes: imagemBytesSelecionada,
+                        imagemNome: nomeImagemSelecionada,
+                        videoBytes: tipoSelecionado == 'Vídeo'
+                            ? videoBytesSelecionados
+                            : null,
+                        videoNome: tipoSelecionado == 'Vídeo'
+                            ? nomeVideoSelecionado
+                            : null,
+                      ),
+                    );
+                  },
+                  child: Text(conteudo == null ? 'Criar' : 'Salvar'),
+                ),
+              ],
+            );
+          },
+        ),
+      );
+
+      if (dados == null) return;
+      if (conteudo == null) {
+        await _aprendaPostService.criarAprendaSobre(
+          autor: dados.autor,
+          titulo: dados.titulo,
+          resumo: dados.resumo,
+          conteudo: dados.conteudo,
+          tipo: dados.tipo,
+          videoUrl: dados.videoUrl,
+          imagemBytes: dados.imagemBytes,
+          imagemNome: dados.imagemNome,
+          videoBytes: dados.videoBytes,
+          videoNome: dados.videoNome,
+        );
+      } else {
+        await _aprendaPostService.editarAprendaSobre(
+          id: conteudo.id,
+          autor: dados.autor,
+          titulo: dados.titulo,
+          resumo: dados.resumo,
+          conteudo: dados.conteudo,
+          tipo: dados.tipo,
+          videoUrl: dados.videoUrl,
+          imagemBytes: dados.imagemBytes,
+          imagemNome: dados.imagemNome,
+          videoBytes: dados.videoBytes,
+          videoNome: dados.videoNome,
+        );
+      }
+
+      if (!mounted) return;
+      setState(_carregarAprendaSobre);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            conteudo == null
+                ? 'Conteúdo criado com sucesso.'
+                : 'Conteúdo atualizado com sucesso.',
+          ),
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Não foi possível salvar o conteúdo: $e')),
+      );
+    } finally {
+      autorController.dispose();
+      tituloController.dispose();
+      resumoController.dispose();
+      conteudoController.dispose();
+      videoController.dispose();
+    }
+  }
+
+  Future<void> _excluirConteudo(AprendaSobre conteudo) async {
+    if (!_ehAdmin) return;
+
+    final confirmar = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Excluir conteúdo?'),
+        content: Text('Deseja excluir "${conteudo.titulo}"?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancelar'),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFFF28A2F),
+              foregroundColor: Colors.white,
+            ),
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Excluir'),
+          ),
+        ],
+      ),
+    );
+    if (confirmar != true) return;
+
+    try {
+      await _aprendaPostService.excluirAprendaSobre(conteudo.id);
+      if (!mounted) return;
+      setState(_carregarAprendaSobre);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Conteúdo excluído com sucesso.')),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Não foi possível excluir o conteúdo: $e')),
+      );
+    }
+  }
+
+  Future<void> _mostrarOpcoes(AprendaSobre conteudo) async {
+    if (!_ehAdmin || _verificandoAdmin) return;
+
+    final acao = await showModalBottomSheet<_AcaoAprenda>(
+      context: context,
+      backgroundColor: Colors.white,
+      builder: (context) => SafeArea(
+        child: Wrap(
+          children: [
+            ListTile(
+              leading: const Icon(
+                Icons.edit_outlined,
+                color: Color(0xFF0A6D8E),
+              ),
+              title: const Text('Editar'),
+              onTap: () => Navigator.pop(context, _AcaoAprenda.editar),
+            ),
+            ListTile(
+              leading: const Icon(
+                Icons.delete_outline,
+                color: Color(0xFFF28A2F),
+              ),
+              title: const Text('Excluir'),
+              onTap: () => Navigator.pop(context, _AcaoAprenda.excluir),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    if (!mounted) return;
+    if (acao == _AcaoAprenda.editar) {
+      await _abrirFormulario(conteudo: conteudo);
+    } else if (acao == _AcaoAprenda.excluir) {
+      await _excluirConteudo(conteudo);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       // BLOCO 2.1: Cabeçalho da página
-      appBar: AppBar(title: Text("Aprenda Sobre"), centerTitle: true),
+      appBar: AppBar(
+        title: const Text("Aprenda Sobre"),
+        centerTitle: true,
+        actions: [
+          if (_ehAdmin && !_verificandoAdmin)
+            IconButton(
+              tooltip: 'Adicionar conteúdo',
+              onPressed: () => _abrirFormulario(),
+              icon: const Icon(Icons.add_circle_outline),
+              color: const Color(0xFFF28A2F),
+            ),
+        ],
+      ),
 
       // BLOCO 2.2: Menu lateral (drawer) e navegação entre telas
       drawer: Drawer(
@@ -61,6 +594,7 @@ class _AprendaSobrePageState extends State<AprendaSobrePage> {
                 style: TextStyle(color: Colors.white, fontSize: 22),
               ),
             ),
+            const AuthActionTile(),
 
             // BLOCO 2.2.2: Item inicial do menu
             ListTile(
@@ -149,13 +683,7 @@ class _AprendaSobrePageState extends State<AprendaSobrePage> {
                 "Nossas Políticas",
                 style: TextStyle(color: Color(0xFFF28A2F)),
               ),
-              onTap: () {
-                Navigator.pop(context);
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => PoliticasPage()),
-                );
-              },
+              onTap: _abrirSite,
             ),
           ],
         ),
@@ -196,6 +724,17 @@ class _AprendaSobrePageState extends State<AprendaSobrePage> {
 
           return Column(
             children: [
+              if (_ehAdmin && !_verificandoAdmin)
+                const Padding(
+                  padding: EdgeInsets.only(top: 8),
+                  child: Text(
+                    'Mantenha um conteúdo pressionado para editar ou excluir.',
+                    style: TextStyle(
+                      color: Color(0xFF0F3C4E),
+                      fontSize: 12,
+                    ),
+                  ),
+                ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(12, 12, 12, 4),
                 child: SegmentedButton<bool>(
@@ -238,6 +777,9 @@ class _AprendaSobrePageState extends State<AprendaSobrePage> {
 
                           return InkWell(
                             onTap: () => _abrirConteudo(aprendaPost),
+                            onLongPress: _ehAdmin && !_verificandoAdmin
+                                ? () => _mostrarOpcoes(aprendaPost)
+                                : null,
                             child: Card(
                               margin: const EdgeInsets.only(bottom: 12),
                               color: Colors.white,
@@ -260,8 +802,11 @@ class _AprendaSobrePageState extends State<AprendaSobrePage> {
                                         ? Image.network(
                                             imagemUrl,
                                             fit: BoxFit.cover,
-                                            errorBuilder: (context, erro, stack) =>
-                                                _iconeConteudo(aprendaPost),
+                                            webHtmlElementStrategy:
+                                                WebHtmlElementStrategy.fallback,
+                                            errorBuilder:
+                                                (context, erro, stack) =>
+                                                    _iconeConteudo(aprendaPost),
                                           )
                                         : _iconeConteudo(aprendaPost),
                                   ),
@@ -338,7 +883,7 @@ class _AprendaSobrePageState extends State<AprendaSobrePage> {
 
       // BLOCO 2.3: Barra inferior visível em todas as telas
       bottomNavigationBar: AppBottomNavigationBar(
-        selectedIndex: 0,
+        selectedIndex: 2,
         onTap: (index) {
           if (index == 0) {
             Navigator.pushReplacement(
@@ -384,7 +929,9 @@ class _AprendaSobrePageState extends State<AprendaSobrePage> {
       final video = conteudo.videos?.trim();
       if (video == null || video.isEmpty) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Este vídeo não possui um link válido.')),
+          const SnackBar(
+            content: Text('Este vídeo não possui um link válido.'),
+          ),
         );
         return;
       }
@@ -417,6 +964,34 @@ class _AprendaSobrePageState extends State<AprendaSobrePage> {
       ),
     );
   }
+}
+
+enum _AcaoAprenda { editar, excluir }
+
+class _DadosAprenda {
+  const _DadosAprenda({
+    required this.autor,
+    required this.titulo,
+    required this.resumo,
+    required this.conteudo,
+    required this.tipo,
+    this.videoUrl,
+    this.imagemBytes,
+    this.imagemNome,
+    this.videoBytes,
+    this.videoNome,
+  });
+
+  final String autor;
+  final String titulo;
+  final String resumo;
+  final String conteudo;
+  final String tipo;
+  final String? videoUrl;
+  final Uint8List? imagemBytes;
+  final String? imagemNome;
+  final Uint8List? videoBytes;
+  final String? videoNome;
 }
 
 class _VideoAprendaPage extends StatefulWidget {

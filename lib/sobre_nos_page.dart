@@ -3,8 +3,10 @@ import 'package:app_todosporum/aprenda_sobre_page.dart';
 import 'package:app_todosporum/contatos_page.dart';
 import 'package:app_todosporum/forum_page.dart';
 import 'package:app_todosporum/home_page.dart';
-import 'package:app_todosporum/politicas_page.dart';
+
+import 'package:app_todosporum/widgets/auth_action.dart';
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 // ============================================================
 // PÁGINA "SOBRE NÓS"
@@ -38,6 +40,28 @@ class SobreNosPage extends StatefulWidget {
 // uma seção, procure o bloco correspondente e siga a mesma ordem.
 // ============================================================
 class _SobreNosPageState extends State<SobreNosPage> {
+  Future<void> _abrirSite() async {
+    final uri = Uri.parse(
+      'https://todosporum.infinityfreeapp.com/politicaprivacidade',
+    );
+    try {
+      final aberto = await launchUrl(
+        uri,
+        mode: LaunchMode.externalApplication,
+      );
+      if (!aberto && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Não foi possível abrir o site.')),
+        );
+      }
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Não foi possível abrir o site: $error')),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -67,6 +91,7 @@ class _SobreNosPageState extends State<SobreNosPage> {
                 style: TextStyle(color: Colors.white, fontSize: 22),
               ),
             ),
+            const AuthActionTile(),
 
             // BLOCO 2.2.2: Item inicial do menu
             ListTile(
@@ -154,33 +179,28 @@ class _SobreNosPageState extends State<SobreNosPage> {
                 "Nossas Políticas",
                 style: TextStyle(color: Color(0xFFF28A2F)),
               ),
-              onTap: () {
-                Navigator.pop(context);
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => PoliticasPage()),
-                );
-              },
+              onTap: _abrirSite,
             ),
           ],
         ),
       ),
 
-      body: ListView(
-        children: [
-          Padding(
-            padding: const EdgeInsetsGeometry.symmetric(vertical: 20),
-            child: ListTile(
-              title: Text(
-                "O Todos Por Um nasceu como uma iniciativa de estudantes de um curso técnico em tecnologia, fomos desafiados a criar uma solução que contribuísse para os Objetivos de Desenvolvimento Sustentável da Agenda 2030 (ODS) e, ao olhar para nossa realidade, percebemos que a verdadeira mudança começa quando todos se sentem parte dela.Entendemos que transformar a sociedade exige mais do que boas intenções: é preciso agir na causa, estimular a participação e abrir espaço para que cada cidadão tenha voz. Acreditamos que a força de uma cidade está nas pessoas que a constroem todos os dias. Por isso, unimos nossos conhecimentos técnicos às vivências e experiências de cada integrante do grupo, somando esforços com parceiros que compartilham do mesmo propósito.Criamos um projeto que utiliza a tecnologia como ferramenta de cidadania ativa, buscando simplificar processos burocráticos e fortalecer o vínculo entre a população e a Câmara Municipal de Marília. Nosso propósito é inspirar a participação popular, aproximando o mariliense das decisões que moldam sua cidade. Por meio da nossa plataforma digital, oferecemos um canal direto de comunicação com o poder público, onde as demandas da comunidade são registradas, acompanhadas e transformadas em oportunidades reais de mudança.Mais do que uma ferramenta digital, o Todos Por Um é um movimento coletivo por uma Marília mais participativa, conectada e consciente de seu poder transformador.",
+      body: Padding(
+        padding: const EdgeInsets.all(25.0),
+        child: ListView(
+          children: [
+            Text(
+              "O Todos Por Um nasceu como uma iniciativa de estudantes de um curso técnico em tecnologia, fomos desafiados a criar uma solução que contribuísse para os Objetivos de Desenvolvimento Sustentável da Agenda 2030 (ODS) e, ao olhar para nossa realidade, percebemos que a verdadeira mudança começa quando todos se sentem parte dela.Entendemos que transformar a sociedade exige mais do que boas intenções: é preciso agir na causa, estimular a participação e abrir espaço para que cada cidadão tenha voz. Acreditamos que a força de uma cidade está nas pessoas que a constroem todos os dias. Por isso, unimos nossos conhecimentos técnicos às vivências e experiências de cada integrante do grupo, somando esforços com parceiros que compartilham do mesmo propósito.Criamos um projeto que utiliza a tecnologia como ferramenta de cidadania ativa, buscando simplificar processos burocráticos e fortalecer o vínculo entre a população e a Câmara Municipal de Marília. Nosso propósito é inspirar a participação popular, aproximando o mariliense das decisões que moldam sua cidade. Por meio da nossa plataforma digital, oferecemos um canal direto de comunicação com o poder público, onde as demandas da comunidade são registradas, acompanhadas e transformadas em oportunidades reais de mudança.Mais do que uma ferramenta digital, o Todos Por Um é um movimento coletivo por uma Marília mais participativa, conectada e consciente de seu poder transformador.",
 
-                textAlign: TextAlign.justify,
-              ),
-
-              subtitle: Image.asset("assets/img/logo branco.png"),
+              textAlign: TextAlign.justify,
+              style: TextStyle(fontSize: 15),
             ),
-          ),
-        ],
+            SizedBox(height: 20),
+            Image.network(
+              "assets/img/priscila-oliveira-SqEwXXu5aSk-unsplash.jpg",
+            ),
+          ],
+        ),
       ),
 
       // BLOCO 2.3: Barra inferior visível em todas as telas
