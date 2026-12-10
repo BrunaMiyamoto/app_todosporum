@@ -196,7 +196,7 @@ class _SobreNosPageState extends State<SobreNosPage> {
               style: TextStyle(fontSize: 15),
             ),
             SizedBox(height: 20),
-            Image.network(
+            Image.asset(
               "assets/img/priscila-oliveira-SqEwXXu5aSk-unsplash.jpg",
             ),
           ],

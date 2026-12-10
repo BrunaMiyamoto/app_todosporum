@@ -2,24 +2,11 @@ import 'package:app_todosporum/app_bottom_nav.dart';
 import 'package:app_todosporum/aprenda_sobre_page.dart';
 import 'package:app_todosporum/forum_page.dart';
 import 'package:app_todosporum/home_page.dart';
-
 import 'package:app_todosporum/sobre_nos_page.dart';
 import 'package:app_todosporum/widgets/auth_action.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-// ============================================================
-// PÁGINA DE CONTATOS
-// ============================================================
-// Essa página ainda está em estrutura básica, mas a ideia é ser a tela
-// onde o usuário encontra formas de contato com o projeto, organização
-// ou suporte.
-//
-// Como esta página é simples agora, ela usa um Placeholder. Isso significa
-// que o Flutter está mostrando um espaço em branco para indicar que a
-// página ainda não foi desenhada. Quando você quiser, basta substituir
-// esse placeholder por widgets reais como cards, ícones, texto e botões.
-// ============================================================
 class ContatosPage extends StatefulWidget {
   const ContatosPage({super.key});
 
@@ -28,24 +15,39 @@ class ContatosPage extends StatefulWidget {
 }
 
 class _ContatosPageState extends State<ContatosPage> {
+  // Identidade visual Todos Por Um
+  static const Color azulPrincipal = Color(0xFF05668D);
+  static const Color azulSecundario = Color(0xFF0A6D8E);
+  static const Color azulMenu = Color(0xFF0F3C4E);
+  static const Color laranja = Color(0xFFF28A2F);
+  static const Color fundo = Color(0xFFEAF3F5);
+
+  // Abre a página de políticas de privacidade
   Future<void> _abrirSite() async {
     final uri = Uri.parse(
       'https://todosporum.infinityfreeapp.com/politicaprivacidade',
     );
+
     try {
       final aberto = await launchUrl(
         uri,
         mode: LaunchMode.externalApplication,
       );
+
       if (!aberto && mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Não foi possível abrir o site.')),
+          const SnackBar(
+            content: Text('Não foi possível abrir o site.'),
+          ),
         );
       }
     } catch (error) {
       if (!mounted) return;
+
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Não foi possível abrir o site: $error')),
+        SnackBar(
+          content: Text('Não foi possível abrir o site: $error'),
+        ),
       );
     }
   }
@@ -53,108 +55,145 @@ class _ContatosPageState extends State<ContatosPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text("Contato"), centerTitle: true),
-      // BLOCO 2.2: Menu lateral (drawer) e navegação entre telas
+      backgroundColor: fundo,
+
+      // Barra superior
+      appBar: AppBar(
+        title: const Text(
+          'Contato',
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            color: Colors.white,
+          ),
+        ),
+        centerTitle: true,
+        backgroundColor: azulPrincipal,
+        foregroundColor: Colors.white,
+        elevation: 0,
+      ),
+
+      // Menu lateral
       drawer: Drawer(
         child: ListView(
           padding: EdgeInsets.zero,
           children: [
-            // BLOCO 2.2.1: Cabeçalho do menu
             DrawerHeader(
-              decoration: BoxDecoration(color: Color(0xFF0F3C4E)),
-              child: Text(
-                "Todos Por Um",
-                style: TextStyle(color: Colors.white, fontSize: 22),
+              decoration: const BoxDecoration(
+                color: azulMenu,
+              ),
+              child: const Text(
+                'Todos Por Um',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 22,
+                ),
               ),
             ),
+
             const AuthActionTile(),
 
-            // BLOCO 2.2.2: Item inicial do menu
+            // Início
             ListTile(
-              leading: Icon(Icons.home),
-              iconColor: Color(0xFFF28A2F),
-              title: Text("Inicio", style: TextStyle(color: Color(0xFFF28A2F))),
-              onTap: () {
-                Navigator.pop(context);
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => HomeScreen()),
-                );
-              },
-            ),
-
-            // BLOCO 2.2.3: Navegação para a tela de Fórum
-            ListTile(
-              leading: Icon(Icons.forum),
-              iconColor: Color(0xFFF28A2F),
-              title: Text("Fórum", style: TextStyle(color: Color(0xFFF28A2F))),
-              onTap: () {
-                Navigator.pop(context);
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => ForumPage()),
-                );
-              },
-            ),
-
-            // BLOCO 2.2.4: Navegação para a própria página "Sobre Nós"
-            ListTile(
-              leading: Icon(Icons.assignment_late_outlined),
-              iconColor: Color(0xFFF28A2F),
-              title: Text(
-                "Sobre Nós",
-                style: TextStyle(color: Color(0xFFF28A2F)),
+              leading: const Icon(Icons.home),
+              iconColor: laranja,
+              title: const Text(
+                'Inicio',
+                style: TextStyle(color: laranja),
               ),
               onTap: () {
                 Navigator.pop(context);
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (_) => SobreNosPage()),
+                  MaterialPageRoute(
+                    builder: (_) => HomeScreen(),
+                  ),
                 );
               },
             ),
 
-            // BLOCO 2.2.5: Navegação para a tela "Aprenda sobre"
+            // Fórum
             ListTile(
-              leading: Icon(Icons.menu_book),
-              iconColor: Color(0xFFF28A2F),
-              title: Text(
-                "Aprenda sobre",
-                style: TextStyle(color: Color(0xFFF28A2F)),
+              leading: const Icon(Icons.forum),
+              iconColor: laranja,
+              title: const Text(
+                'Fórum',
+                style: TextStyle(color: laranja),
               ),
               onTap: () {
                 Navigator.pop(context);
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (_) => AprendaSobrePage()),
+                  MaterialPageRoute(
+                    builder: (_) => ForumPage(),
+                  ),
                 );
               },
             ),
 
-            // BLOCO 2.2.6: Navegação para a tela de Contatos
+            // Sobre Nós
             ListTile(
-              leading: Icon(Icons.call),
-              iconColor: Color(0xFFF28A2F),
-              title: Text(
-                "Contatos",
-                style: TextStyle(color: Color(0xFFF28A2F)),
+              leading: const Icon(Icons.assignment_late_outlined),
+              iconColor: laranja,
+              title: const Text(
+                'Sobre Nós',
+                style: TextStyle(color: laranja),
               ),
               onTap: () {
                 Navigator.pop(context);
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (_) => ContatosPage()),
+                  MaterialPageRoute(
+                    builder: (_) => SobreNosPage(),
+                  ),
                 );
               },
             ),
 
-            // BLOCO 2.2.7: Navegação para a tela de Políticas
+            // Aprenda sobre
             ListTile(
-              leading: Icon(Icons.announcement_outlined),
-              iconColor: Color(0xFFF28A2F),
-              title: Text(
-                "Nossas Políticas",
-                style: TextStyle(color: Color(0xFFF28A2F)),
+              leading: const Icon(Icons.menu_book),
+              iconColor: laranja,
+              title: const Text(
+                'Aprenda sobre',
+                style: TextStyle(color: laranja),
+              ),
+              onTap: () {
+                Navigator.pop(context);
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => AprendaSobrePage(),
+                  ),
+                );
+              },
+            ),
+
+            // Contatos
+            ListTile(
+              leading: const Icon(Icons.call),
+              iconColor: laranja,
+              title: const Text(
+                'Contatos',
+                style: TextStyle(color: laranja),
+              ),
+              onTap: () {
+                Navigator.pop(context);
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const ContatosPage(),
+                  ),
+                );
+              },
+            ),
+
+            // Políticas
+            ListTile(
+              leading: const Icon(Icons.announcement_outlined),
+              iconColor: laranja,
+              title: const Text(
+                'Nossas Políticas',
+                style: TextStyle(color: laranja),
               ),
               onTap: _abrirSite,
             ),
@@ -162,35 +201,312 @@ class _ContatosPageState extends State<ContatosPage> {
         ),
       ),
 
-      // BLOCO 2.3: Barra inferior visível em todas as telas
+      // Conteúdo da página
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(20),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                maxWidth: 450,
+              ),
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 22,
+                  vertical: 28,
+                ),
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    colors: [
+                      azulPrincipal,
+                      azulSecundario,
+                    ],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                  borderRadius: BorderRadius.circular(22),
+                  boxShadow: [
+                    BoxShadow(
+                      color: azulPrincipal.withValues(alpha: 0.20),
+                      blurRadius: 15,
+                      offset: const Offset(0, 7),
+                    ),
+                  ],
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    // Ícone de atendimento
+                    Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.15),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.support_agent_rounded,
+                        color: Colors.white,
+                        size: 42,
+                      ),
+                    ),
+
+                    const SizedBox(height: 20),
+
+                    // Título
+                    const Text(
+                      'Fale com a equipe Todos Por Um!',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 21,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+
+                    const SizedBox(height: 12),
+
+                    // Texto introdutório
+                    const Text(
+                      'Você também pode entrar em contato '
+                      'com nossa equipe por meio de uma '
+                      'de nossas redes de comunicação:',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 15,
+                        height: 1.5,
+                      ),
+                    ),
+
+                    const SizedBox(height: 26),
+
+                    // Telefone
+                    _ContatoItem(
+                      icon: Icons.phone_in_talk_rounded,
+                      titulo: 'Telefone',
+                      informacao: '(14) 0000-0000',
+                    ),
+
+                    const SizedBox(height: 16),
+
+                    // E-mail
+                    _ContatoItem(
+                      icon: Icons.mail_outline_rounded,
+                      titulo: 'E-mail',
+                      informacao: 'todosporum@gmail.com',
+                    ),
+
+                    const SizedBox(height: 32),
+
+                    // Divisor
+                    Divider(
+                      color: Colors.white.withValues(alpha: 0.65),
+                      thickness: 1,
+                    ),
+
+                    const SizedBox(height: 20),
+
+                    // Redes sociais
+                    const Text(
+                      'Nossas redes sociais:',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 17,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+
+                    const SizedBox(height: 22),
+
+                    // Ícones das redes sociais
+                    const Wrap(
+                      alignment: WrapAlignment.center,
+                      spacing: 22,
+                      runSpacing: 16,
+                      children: [
+                        _RedeSocial(
+                          icone: Icons.smart_display_rounded,
+                          nome: 'YouTube',
+                        ),
+                        _RedeSocial(
+                          texto: '𝕏',
+                          nome: 'X',
+                        ),
+                        _RedeSocial(
+                          icone: Icons.chat_rounded,
+                          nome: 'WhatsApp',
+                        ),
+                        _RedeSocial(
+                          texto: 'f',
+                          nome: 'Facebook',
+                        ),
+                        _RedeSocial(
+                          icone: Icons.camera_alt_rounded,
+                          nome: 'Instagram',
+                        ),
+                      ],
+                    ),
+
+                    const SizedBox(height: 12),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+
+      // Barra de navegação inferior
       bottomNavigationBar: AppBottomNavigationBar(
         selectedIndex: 0,
         onTap: (index) {
           if (index == 0) {
             Navigator.pushReplacement(
               context,
-              MaterialPageRoute(builder: (_) => const HomeScreen()),
+              MaterialPageRoute(
+                builder: (_) => const HomeScreen(),
+              ),
             );
           }
+
           if (index == 1) {
             Navigator.pushReplacement(
               context,
-              MaterialPageRoute(builder: (_) => const ForumPage()),
+              MaterialPageRoute(
+                builder: (_) => const ForumPage(),
+              ),
             );
           }
+
           if (index == 2) {
             Navigator.pushReplacement(
               context,
-              MaterialPageRoute(builder: (_) => const AprendaSobrePage()),
+              MaterialPageRoute(
+                builder: (_) => const AprendaSobrePage(),
+              ),
             );
           }
+
           if (index == 3) {
             Navigator.pushReplacement(
               context,
-              MaterialPageRoute(builder: (_) => const UserAreaPage()),
+              MaterialPageRoute(
+                builder: (_) => const UserAreaPage(),
+              ),
             );
           }
         },
+      ),
+    );
+  }
+}
+
+// ============================================================
+// COMPONENTE DOS CARDS DE CONTATO
+// ============================================================
+
+class _ContatoItem extends StatelessWidget {
+  final IconData icon;
+  final String titulo;
+  final String informacao;
+
+  const _ContatoItem({
+    required this.icon,
+    required this.titulo,
+    required this.informacao,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(
+        horizontal: 18,
+        vertical: 15,
+      ),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.20),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            icon,
+            color: Colors.white,
+            size: 32,
+          ),
+          const SizedBox(width: 18),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  titulo,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 15,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  informacao,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 15,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ============================================================
+// COMPONENTE DOS ÍCONES DAS REDES SOCIAIS
+// ============================================================
+
+class _RedeSocial extends StatelessWidget {
+  final IconData? icone;
+  final String? texto;
+  final String nome;
+
+  const _RedeSocial({
+    this.icone,
+    this.texto,
+    required this.nome,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: nome,
+      child: Container(
+        width: 42,
+        height: 42,
+        alignment: Alignment.center,
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          shape: BoxShape.circle,
+        ),
+        child: icone != null
+            ? Icon(
+                icone,
+                color: const Color(0xFF05668D),
+                size: 25,
+              )
+            : Text(
+                texto!,
+                style: const TextStyle(
+                  color: Color(0xFF05668D),
+                  fontSize: 25,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
       ),
     );
   }

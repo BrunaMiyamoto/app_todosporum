@@ -35,5 +35,9 @@ void main() {
       '${Uri.parse(AprendaPostService.baseUrl).origin}/storage/posts/capa.jpg',
     );
     expect(service.getMediaUrl(urlAbsoluta), urlAbsoluta);
+    expect(
+      service.getMediaUrl('photo-1541872703-74c5e44368f9.avif'),
+      '${Uri.parse(AprendaPostService.baseUrl).origin}/assets/img/photo-1541872703-74c5e44368f9.avif',
+    );
   });
 }

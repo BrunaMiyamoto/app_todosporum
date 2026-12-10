@@ -238,11 +238,14 @@ class AprendaPostService {
     }
 
     final caminhoRelativo = caminho.replaceFirst(RegExp(r'^/+'), '');
+    final apiUri = Uri.parse(baseUrl);
+    final servidorUri = apiUri.replace(path: '');
+    if (!caminhoRelativo.contains('/')) {
+      return servidorUri.resolve('/assets/img/$caminhoRelativo').toString();
+    }
     final caminhoStorage = caminhoRelativo.startsWith('storage/')
         ? '/$caminhoRelativo'
         : '/storage/$caminhoRelativo';
-    final apiUri = Uri.parse(baseUrl);
-    final servidorUri = apiUri.replace(path: '');
 
     return servidorUri.resolve(caminhoStorage).toString();
   }
