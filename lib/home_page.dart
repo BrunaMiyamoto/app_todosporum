@@ -2,11 +2,12 @@ import 'package:app_todosporum/app_bottom_nav.dart';
 import 'package:app_todosporum/aprenda_sobre_page.dart';
 import 'package:app_todosporum/contatos_page.dart';
 import 'package:app_todosporum/forum_page.dart';
-import 'package:app_todosporum/politicas_page.dart';
+
 import 'package:app_todosporum/sobre_nos_page.dart';
 import 'package:app_todosporum/dialogflow_chat_page.dart';
-import 'package:app_todosporum/auth_pages.dart';
+import 'package:app_todosporum/widgets/auth_action.dart';
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 // ============================================================
 // HOME / TELA INICIAL DO APP
@@ -57,11 +58,26 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  void _abrirLogin() {
-    Navigator.push(
-      context,
-      MaterialPageRoute<void>(builder: (_) => const LoginPage()),
+  Future<void> _abrirSite() async {
+    final uri = Uri.parse(
+      'https://todosporum.infinityfreeapp.com/politicaprivacidade',
     );
+    try {
+      final aberto = await launchUrl(
+        uri,
+        mode: LaunchMode.externalApplication,
+      );
+      if (!aberto && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Não foi possível abrir o site.')),
+        );
+      }
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Não foi possível abrir o site: $error')),
+      );
+    }
   }
 
   @override
@@ -106,24 +122,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 fit: BoxFit.contain,
               ),
               centerTitle: true,
-              actions: [
-                Padding(
-                  padding: const EdgeInsets.only(right: 12),
-                  child: ElevatedButton(
-                    onPressed: _abrirLogin,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFFF28A2F),
-                      foregroundColor: Colors.white,
-                      shape: const CircleBorder(),
-                      padding: EdgeInsets.zero,
-                      minimumSize: const Size(45, 45),
-                      fixedSize: const Size(45, 45),
-                      elevation: 0,
-                    ),
-                    child: const Icon(Icons.login),
-                  ),
-                ),
-              ],
+              actions: const [AuthActionButton()],
             )
           : null,
       drawer: _selectedIndex == 0
@@ -138,6 +137,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       style: TextStyle(color: Colors.white, fontSize: 22),
                     ),
                   ),
+                  const AuthActionTile(),
                   ListTile(
                     leading: Icon(Icons.home),
                     iconColor: Color(0xFFF28A2F),
@@ -220,13 +220,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       "Nossas Políticas",
                       style: TextStyle(color: Color(0xFFF28A2F)),
                     ),
-                    onTap: () {
-                      Navigator.pop(context);
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(builder: (_) => PoliticasPage()),
-                      );
-                    },
+                    onTap: _abrirSite,
                   ),
                 ],
               ),
@@ -454,22 +448,7 @@ class TopBar extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              ElevatedButton(
-                onPressed: () {},
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFFF28A2F),
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(999),
-                  ),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 10,
-                  ),
-                  elevation: 0,
-                ),
-                child: const Text('+ Login|registre-se'),
-              ),
+              const AuthActionButton(showLabel: true),
             ],
           ),
         );
@@ -597,41 +576,41 @@ class HeroSection extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: 26),
-          SizedBox(
-            width: 500,
-            child: TextField(
-              controller: controller,
-              decoration: InputDecoration(
-                filled: true,
-                fillColor: Colors.white,
-                hintText: 'Escreva aqui...',
-                hintStyle: const TextStyle(color: Colors.grey),
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 18,
-                  vertical: 16,
-                ),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  borderSide: const BorderSide(color: Colors.white),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  borderSide: const BorderSide(color: Colors.white),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  borderSide: const BorderSide(
-                    color: Color(0xFFF28A2F),
-                    width: 2,
-                  ),
-                ),
-              ),
-            ),
-          ),
+          // const SizedBox(height: 26),
+          // SizedBox(
+          //   width: 500,
+          //   child: TextField(
+          //     controller: controller,
+          //     decoration: InputDecoration(
+          //       filled: true,
+          //       fillColor: Colors.white,
+          //       hintText: 'Escreva aqui...',
+          //       hintStyle: const TextStyle(color: Colors.grey),
+          //       contentPadding: const EdgeInsets.symmetric(
+          //         horizontal: 18,
+          //         vertical: 16,
+          //       ),
+          //       border: OutlineInputBorder(
+          //         borderRadius: BorderRadius.circular(14),
+          //         borderSide: const BorderSide(color: Colors.white),
+          //       ),
+          //       enabledBorder: OutlineInputBorder(
+          //         borderRadius: BorderRadius.circular(14),
+          //         borderSide: const BorderSide(color: Colors.white),
+          //       ),
+          //       focusedBorder: OutlineInputBorder(
+          //         borderRadius: BorderRadius.circular(14),
+          //         borderSide: const BorderSide(
+          //           color: Color(0xFFF28A2F),
+          //           width: 2,
+          //         ),
+          //       ),
+          //     ),
+          //   ),
+          // ),
           const SizedBox(height: 18),
           TextButton(
-            onPressed: () {},
+            onPressed: () => Navigator.pushNamed(context, '/forum'),
             style: TextButton.styleFrom(foregroundColor: Colors.white),
             child: const Text(
               'Explore o Fórum',
